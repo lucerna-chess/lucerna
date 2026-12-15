@@ -866,8 +866,9 @@ function layout() {
   wallR = Math.max(W, H) * 0.75; wall.style.width = wall.style.height = 2 * wallR + "px";
   tOff = { x: title.offsetLeft, y: title.offsetTop };                     // measured once here, never in the frame loop
   const narrow = W < 760, cx = narrow ? W * 0.58 : W * 0.62, horizon = H * (narrow ? 0.42 : 0.40);
-  const bw = Math.min(narrow ? W * 1.25 : W * 0.78, 1100), z0 = 5.2, k = bw * z0 / 8, h = (H * (narrow ? 0.80 : 1.02) - horizon) * z0 / k;
-  const P = (X, Z) => [cx + X * k / Z, horizon + h * k / Z];
+  const F = 1.9, Z0 = 4, ZP = 2.5, YN = narrow ? 0.80 : 0.98;                 // squares wide enough for the pawn to stand on one
+  const bw = Math.min(narrow ? W * 1.25 : W * 0.78, 1100), z0 = Z0, k = bw * z0 / 8, kb = k * F, h = (H * YN - horizon) * z0 / k;
+  const P = (X, Z) => [cx + X * kb / Z, horizon + h * k / Z];
   board.innerHTML = "";
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     const za = z0 + r, zb = z0 + r + 1, xa = c - 4, xb = c - 3, q = document.createElementNS(NS, "polygon");
@@ -875,7 +876,7 @@ function layout() {
     q.setAttribute("fill", (r + c) % 2 ? "#3A332A" : "#6E6252"); q.setAttribute("stroke", "rgba(255,227,179,.05)");
     board.appendChild(q);
   }
-  const Zp = z0 + 3.5, sq = k / Zp, [bx, by] = P(0.5, Zp);
+  const Zp = z0 + ZP, sq = k / Zp, [bx, by] = P(0.5, Zp);
   base = { x: bx, y: by, s: sq * 0.9 / 38 };
   pawn.setAttribute("transform", `translate(${bx} ${by}) scale(${base.s * 1.9})`);
   if (!follow) { aim = home(0); if (!lamp.x) lamp = { ...aim }; }
