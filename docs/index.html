@@ -431,6 +431,10 @@ body.lit .bar { animation: none; opacity: 1; }
   .steps { min-height: 9.5em; } .step h3 { font-size: 26px; margin: 4px 0 6px; } .step p { font-size: 16px; }
   .pager { margin-top: 6px; }
   .viz { height: 46vh; } .stack { --bs: min(250px, 62vw); } .layer.bb .lbl { display: none; }
+  .think-stick { grid-template-rows: auto minmax(0, 1fr); }
+  .steps { display: grid; min-height: 0; } .step { position: relative; inset: auto; grid-area: 1 / 1; }   /* as tall as the longest step, so big phone fonts never run into the picture */
+  .viz { height: auto; align-self: stretch; min-height: 0; }                                         /* the picture takes only the space left under the text */
+  .s2 .stack { transform: translateY(8%) rotateX(58deg) rotateZ(-36deg) translateZ(-60px) scale(.8); }
   .crop .pic { min-height: 0; aspect-ratio: 4 / 3; }
   .guide::before { left: -130px; top: -130px; width: 260px; height: 260px; }
   .next p { grid-template-columns: 1fr; } .next b { grid-row: auto; margin-bottom: 10px; } .next p > span { grid-column: 1; }
@@ -934,7 +938,7 @@ function guideTarget() {
       return { x: b.left + b.width * gx / 100, y: b.top + b.height * gy / 100 - sq * 0.9, show: true }; }
     case "mark": { const f = sec.querySelector("figure .pic").getBoundingClientRect(); return { x: f.left + f.width * 0.2, y: f.top + f.height * 0.18, show: true }; }
     case "inside": { const f = sec.querySelector(".band .pic").getBoundingClientRect(); return { x: f.left + f.width * (0.12 + 0.76 * t), y: Math.max(90, f.top + f.height * 0.2), show: true }; }
-    case "data": { const n = Math.round(Math.min(1, Math.max(0, (t - 0.12) / 0.6)) * 64);              // the board fills square by square
+    case "data": { const bb = db.getBoundingClientRect(), n = Math.round(Math.min(1, Math.max(0, (innerHeight * 0.9 - bb.top) / (innerHeight * 0.4 + bb.height * 0.5))) * 64);   // the board fills square by square, and is full by the time it sits mid-screen
       if (n !== litCount) { litCount = n; dsq.forEach(i => i.classList.toggle("on", +i.dataset.idx < n)); }
       const last = dsq.find(i => +i.dataset.idx === Math.max(0, n - 1)); const [x, y] = center(last); return { x, y: y - last.offsetHeight * 0.8, show: true }; }
     case "get": { const b = sec.querySelector(".builds").getBoundingClientRect(); return { x: b.left - 28, y: b.top + 30 + (b.height - 60) * t, show: true }; }
